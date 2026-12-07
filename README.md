@@ -1,8 +1,10 @@
 # NutriPlan: Budget-Based Diet Planner
 
+**Live:** https://nutriplan-7tsz.onrender.com (free hosting, so the first visit after a quiet spell takes about 30 seconds to wake up)
+
 NutriPlan builds a 7-day Indian meal plan from four inputs: a **weekly food budget**, a **daily calorie goal**, a **daily protein goal** and a **diet** (vegan, vegetarian, eggetarian or non-vegetarian). Every plan shows what each day costs and how much of each nutrient it gives.
 
-**Stack:** Django 5.2 · Django REST Framework · PostgreSQL · scikit-learn · SciPy · Docker Compose · Gunicorn + WhiteNoise
+**Stack:** Django 5.2 · Django REST Framework · PostgreSQL (Neon) · scikit-learn · SciPy · Docker Compose · Gunicorn + WhiteNoise · hosted on Render
 
 ## What it does
 
