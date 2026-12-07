@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/
+.env
+.DS_Store
+# The training data is 84 MB; see README for how to get it.
+data/mfp_foods_cleaned.csv

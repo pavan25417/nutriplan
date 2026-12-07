@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}My plans{% endblock %}
+{% block content %}
+<div class="plan-head">
+  <h1>My plans</h1>
+  <a class="btn" href="{% url 'planner:home' %}">New plan</a>
+</div>
+{% if plans %}
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Made</th><th>Diet</th><th class="num">Budget</th><th class="num">Cost</th><th class="num">kcal / day</th><th class="num">Protein / day</th><th>Goals</th></tr></thead>
+  <tbody>
+  {% for plan in plans %}
+    <tr>
+      <td><a href="{{ plan.get_absolute_url }}">{{ plan.created_at|date:"j M Y, g:i a" }}</a></td>
+      <td>{{ plan.get_diet_display }}</td>
+      <td class="num">₹{{ plan.weekly_budget|floatformat:0|intcomma }}</td>
+      <td class="num">₹{{ plan.total_cost|floatformat:0|intcomma }}</td>
+      <td class="num">{{ plan.avg_calories|intcomma }} / {{ plan.calorie_goal|intcomma }}</td>
+      <td class="num">{{ plan.avg_protein }} / {{ plan.protein_goal }} g</td>
+      <td>{% if plan.targets_met %}<span class="tag">Met</span>{% else %}<span class="tag ml">Relaxed</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card"><p>No plans yet. <a href="{% url 'planner:home' %}">Make your first one.</a></p></div>
+{% endif %}
+{% endblock %}

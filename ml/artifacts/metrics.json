@@ -1,0 +1,64 @@
+{
+  "train_foods": 69030,
+  "test_foods": 17258,
+  "targets": [
+    "Calories",
+    "Protein",
+    "Fat",
+    "Carbs",
+    "Sodium",
+    "Sugar"
+  ],
+  "test_scores": {
+    "Calories": {
+      "mae": 58.71,
+      "r2": 0.556
+    },
+    "Protein": {
+      "mae": 3.7,
+      "r2": 0.575
+    },
+    "Fat": {
+      "mae": 3.12,
+      "r2": 0.491
+    },
+    "Carbs": {
+      "mae": 7.81,
+      "r2": 0.49
+    },
+    "Sodium": {
+      "mae": 157.08,
+      "r2": 0.103
+    },
+    "Sugar": {
+      "mae": 7.78,
+      "r2": 0.093
+    }
+  },
+  "baseline_median_scores": {
+    "Calories": {
+      "mae": 103.42,
+      "r2": -0.086
+    },
+    "Protein": {
+      "mae": 7.08,
+      "r2": -0.127
+    },
+    "Fat": {
+      "mae": 5.43,
+      "r2": -0.151
+    },
+    "Carbs": {
+      "mae": 14.01,
+      "r2": -0.126
+    },
+    "Sodium": {
+      "mae": 200.77,
+      "r2": -0.167
+    },
+    "Sugar": {
+      "mae": 9.58,
+      "r2": -0.087
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Plan your week{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Eat well for the money you actually have.</h1>
+    <p class="lead">Tell NutriPlan your weekly food budget and daily goals. It builds a 7-day Indian meal plan that fits the budget and hits your calories and protein.</p>
+    <ol class="steps">
+      <li><b>1</b><div><strong>Set your budget and goals.</strong> <span class="muted">Weekly rupees, calories and protein per day, and your diet.</span></div></li>
+      <li><b>2</b><div><strong>The planner solves each day.</strong> <span class="muted">It picks from {{ food_count }} foods, preferring the most nutrition per rupee, and avoids repeating meals.</span></div></li>
+      <li><b>3</b><div><strong>Get a week of meals.</strong> <span class="muted">Each day shows its cost and nutrient totals. Sign up to save your plans.</span></div></li>
+    </ol>
+  </div>
+
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <h2>Your week</h2>
+    {{ form.non_field_errors }}
+    <div class="field">
+      <label for="{{ form.weekly_budget.id_for_label }}">Weekly budget (₹)</label>
+      {{ form.weekly_budget }}
+      <span class="help">{{ form.weekly_budget.help_text }}</span>
+      {{ form.weekly_budget.errors }}
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="{{ form.calorie_goal.id_for_label }}">Calories per day</label>
+        {{ form.calorie_goal }}
+        {{ form.calorie_goal.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.protein_goal.id_for_label }}">Protein per day (g)</label>
+        {{ form.protein_goal }}
+        {{ form.protein_goal.errors }}
+      </div>
+    </div>
+    <p class="help small muted" style="margin-top:-8px">{{ form.protein_goal.help_text }}</p>
+    <div class="field">
+      <label for="{{ form.diet.id_for_label }}">Diet</label>
+      {{ form.diet }}
+      {{ form.diet.errors }}
+    </div>
+    <button class="btn" type="submit" style="width:100%">Build my 7-day plan</button>
+  </form>
+</section>
+{% endblock %}

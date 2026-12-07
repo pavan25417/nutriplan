@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NutriPlan{% endblock %} · Budget diet planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{% url 'planner:home' %}">Nutri<span>Plan</span></a>
+      <nav class="nav">
+        <a href="{% url 'planner:home' %}">New plan</a>
+        <a href="{% url 'planner:food_list' %}">Foods</a>
+        <a href="{% url 'planner:estimate' %}">Nutrient estimator</a>
+        <a href="/api/">API</a>
+      </nav>
+      <div class="account">
+        {% if user.is_authenticated %}
+          <a href="{% url 'planner:my_plans' %}">My plans</a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Log in</a>
+          <a class="btn ghost" href="{% url 'signup' %}">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      {% if messages %}<ul class="messages">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">NutriPlan · Django, DRF, PostgreSQL and scikit-learn · Prices and nutrients are estimates, not medical advice.</div>
+  </footer>
+</body>
+</html>

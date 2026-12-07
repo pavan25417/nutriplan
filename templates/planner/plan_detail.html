@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Your 7-day plan{% endblock %}
+{% block content %}
+<div class="plan-head">
+  <div>
+    <p class="muted small" style="margin:0">{{ plan.get_diet_display }} · made {{ plan.created_at|date:"j M Y, g:i a" }}</p>
+    <h1>Your 7-day plan</h1>
+  </div>
+  <div style="display:flex; gap:10px">
+    <a class="btn ghost" href="{% url 'planner:home' %}">New plan</a>
+    {% if is_owner %}
+      <form method="post" action="{% url 'planner:delete_plan' plan.public_id %}">{% csrf_token %}<button class="btn danger" type="submit">Delete</button></form>
+    {% elif not user.is_authenticated %}
+      <a class="btn" href="{% url 'signup' %}">Sign up to save plans</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card stat">
+    <div class="label">Week cost</div>
+    <div class="value">₹{{ plan.total_cost|floatformat:0|intcomma }}</div>
+    <div class="muted small">of ₹{{ plan.weekly_budget|floatformat:0|intcomma }} budget · ₹{{ plan.budget_left|floatformat:0|intcomma }} left</div>
+    <div class="bar"><i style="width: {{ budget_pct }}%"></i></div>
+  </div>
+  <div class="card stat">
+    <div class="label">Calories / day</div>
+    <div class="value">{{ plan.avg_calories|intcomma }}</div>
+    <div class="muted small">goal {{ plan.calorie_goal|intcomma }} · {{ calorie_pct }}%</div>
+    <div class="bar {% if calorie_pct > 110 %}over{% endif %}"><i style="width: {{ calorie_pct }}%"></i></div>
+  </div>
+  <div class="card stat">
+    <div class="label">Protein / day</div>
+    <div class="value">{{ plan.avg_protein }} g</div>
+    <div class="muted small">goal {{ plan.protein_goal }} g · {{ protein_pct }}%</div>
+    <div class="bar"><i style="width: {{ protein_pct }}%"></i></div>
+  </div>
+  <div class="card stat">
+    <div class="label">Per day (avg)</div>
+    <div class="muted small" style="margin-top:6px">
+      Carbs {% widthratio plan.total_carbs 7 1 %} g · Fat {% widthratio plan.total_fat 7 1 %} g<br>
+      Sugar {% widthratio plan.total_sugar 7 1 %} g · Sodium {% widthratio plan.total_sodium 7 1 %} mg
+    </div>
+  </div>
+</div>
+
+{% if plan.warning_list %}
+<div class="warn">
+  <strong>The budget was tight, so some goals were relaxed:</strong>
+  <ul>{% for w in plan.warning_list %}<li>{{ w }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="days">
+  {% for day in days %}
+  <article class="card day">
+    <h3>Day {{ day.number }} <small>₹{{ day.cost|floatformat:0 }}</small></h3>
+    {% for meal in day.meals %}
+      <div class="meal">
+        <div class="slot">{{ meal.label }}</div>
+        <ul>
+          {% for item in meal.items %}
+            <li><span>{% if item.servings > 1 %}{{ item.servings }} × {% endif %}{{ item.food.name }}</span><span>₹{{ item.cost|floatformat:0 }}</span></li>
+          {% empty %}<li class="muted">Nothing</li>{% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+    <div class="totals"><span>{{ day.calories|intcomma }} kcal</span><span>{{ day.protein }} g protein</span></div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
