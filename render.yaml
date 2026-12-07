@@ -1,0 +1,20 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+# The database lives on Neon (free PostgreSQL); paste its URL as DATABASE_URL
+# when Render asks for it.
+services:
+  - type: web
+    name: nutriplan
+    runtime: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: DATABASE_URL
+        sync: false # you paste the Neon connection string in the Render dashboard
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: WEB_CONCURRENCY
+        value: "1" # free plan has 512 MB; the ML model needs ~250 MB per worker
+      - key: GUNICORN_THREADS
+        value: "4"
