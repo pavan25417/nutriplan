@@ -93,6 +93,8 @@ docker compose up --build
 docker compose exec web python manage.py createsuperuser   # for /admin
 ```
 
+**With Neon (cloud PostgreSQL):** `neon init` links the project and writes `DATABASE_URL` to `.env.local`, which is git-ignored. Django loads that file automatically, so `python manage.py runserver` then uses Neon. Tests always use a local SQLite file.
+
 **Without Docker (SQLite, for development):**
 
 ```bash

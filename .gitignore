@@ -7,3 +7,6 @@ staticfiles/
 .DS_Store
 # The training data is 84 MB; see README for how to get it.
 data/mfp_foods_cleaned.csv
+.neon
+.env.local
+test.sqlite3

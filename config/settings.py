@@ -5,11 +5,17 @@ environment variables, so the same code runs in both places.
 """
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
+from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Local secrets: .env.local is written by `neon init` (Neon connection strings).
+# Real environment variables (Render, Docker) always win over the file.
+load_dotenv(BASE_DIR / ".env.local", override=False)
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -76,14 +82,24 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# PostgreSQL in Docker and in production (DATABASE_URL). SQLite only as a
-# fallback so the tests can run without a database server.
+# PostgreSQL from DATABASE_URL: Neon in production and when .env.local exists,
+# the Docker container's own Postgres under docker compose. SQLite is only a
+# fallback when no DATABASE_URL is set.
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=600,
+        conn_health_checks=True,
     )
 }
+# Tests run on a throwaway local SQLite database, never on Neon.
+if "test" in sys.argv[1:2]:
+    DATABASES["default"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "test.sqlite3"}
+
+# Neon's pooled URL goes through PgBouncer in transaction mode, which does not
+# support server-side cursors.
+if "-pooler." in os.environ.get("DATABASE_URL", ""):
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
