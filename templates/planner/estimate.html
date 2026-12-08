@@ -1,46 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Nutrient estimator{% endblock %}
 {% block content %}
-<div class="hero">
-  <div>
-    <h1>Nutrient estimator</h1>
-    <p class="lead">Type any food with its serving size. A scikit-learn model trained on MyFitnessPal food-diary entries estimates its nutrients. NutriPlan uses the same model to fill in nutrients when an admin adds a food without them.</p>
+<div class="estimator">
+  <section>
+    <h1>What's in it?</h1>
+    <p class="intro">Type a food and its serving. A model trained on hundreds of thousands of MyFitnessPal diary entries estimates the nutrients from the name alone. NutriPlan uses the same model when a food is added without its nutrients.</p>
 
-    <form method="get" class="card" style="margin-top:20px">
-      <div class="field">
-        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-        {{ form.name }}
-        {{ form.name.errors }}
-      </div>
+    <form method="get" class="estimate-form">
+      <label class="visually-hidden" for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+      {{ form.name }}
       <button class="btn" type="submit">Estimate</button>
-
-      {% if prediction %}
-      <div class="nutrients">
-        <div class="stat"><div class="label">Calories</div><div class="value">{{ prediction.calories|floatformat:0 }}</div></div>
-        <div class="stat"><div class="label">Protein</div><div class="value">{{ prediction.protein }} g</div></div>
-        <div class="stat"><div class="label">Fat</div><div class="value">{{ prediction.fat }} g</div></div>
-        <div class="stat"><div class="label">Carbs</div><div class="value">{{ prediction.carbs }} g</div></div>
-        <div class="stat"><div class="label">Sodium</div><div class="value">{{ prediction.sodium|floatformat:0 }} mg</div></div>
-        <div class="stat"><div class="label">Sugar</div><div class="value">{{ prediction.sugar }} g</div></div>
-      </div>
-      <p class="muted small">An estimate from the name only. Brand names and serving sizes (like "100 g" or "1 cup") make it more accurate.</p>
-      {% endif %}
     </form>
-  </div>
+    {{ form.name.errors }}
+
+    {% if prediction %}
+    <div class="result" aria-live="polite">
+      <p class="result-name">{{ form.name.value }}</p>
+      <dl>
+        <div><dt>Calories</dt><dd>{{ prediction.calories|floatformat:0 }} <span>kcal</span></dd></div>
+        <div><dt>Protein</dt><dd>{{ prediction.protein }} <span>g</span></dd></div>
+        <div><dt>Carbs</dt><dd>{{ prediction.carbs }} <span>g</span></dd></div>
+        <div><dt>Fat</dt><dd>{{ prediction.fat }} <span>g</span></dd></div>
+        <div><dt>Sugar</dt><dd>{{ prediction.sugar }} <span>g</span></dd></div>
+        <div><dt>Sodium</dt><dd>{{ prediction.sodium|floatformat:0 }} <span>mg</span></dd></div>
+      </dl>
+      <p class="muted small" style="margin-top:12px">Adding a serving size ("1 bowl", "100 g") or a brand makes the estimate closer. The model knows Western packaged foods better than home-cooked Indian dishes.</p>
+    </div>
+    {% endif %}
+  </section>
 
   {% if metrics %}
-  <aside class="card">
-    <h3>How good is the model?</h3>
-    <p class="muted small">Tested on {{ metrics.test_foods|floatformat:0 }} foods it never saw in training. MAE is the average error. "Baseline" always guesses the typical (median) value, so the model should beat it.</p>
-    <table>
-      <thead><tr><th>Nutrient</th><th class="num">MAE</th><th class="num">Baseline</th><th class="num">R²</th></tr></thead>
+  <aside class="model-card">
+    <h2>How close does it get?</h2>
+    <p class="muted small">Tested on {{ metrics.test_foods|floatformat:0 }} foods it never saw while training. The error is the average miss. The baseline always guesses the typical value, so the model should beat it.</p>
+    <table class="data">
+      <thead><tr><th>Nutrient</th><th class="num">Model error</th><th class="num">Baseline error</th><th class="num">R²</th></tr></thead>
       <tbody>
       {% for name, s in metrics.test_scores.items %}
         <tr><td>{{ name }}</td><td class="num">{{ s.mae }}</td><td class="num">{% for bname, b in metrics.baseline_median_scores.items %}{% if bname == name %}{{ b.mae }}{% endif %}{% endfor %}</td><td class="num">{{ s.r2 }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
-    <p class="muted small">Calories in kcal, sodium in mg, the rest in grams.</p>
+    <p class="muted small" style="margin-top:10px">Calories in kcal, sodium in mg, the rest in grams.</p>
   </aside>
   {% endif %}
 </div>

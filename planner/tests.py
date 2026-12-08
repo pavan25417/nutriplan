@@ -105,12 +105,12 @@ class PlannerViewTests(TestCase):
 
     def test_home_page_loads(self):
         response = self.client.get(reverse("planner:home"))
-        self.assertContains(response, "Build my 7-day plan")
+        self.assertContains(response, "Build my week of meals")
 
     def test_submitting_the_form_makes_a_plan_and_shows_it(self):
         response = self.client.post(reverse("planner:home"), self.plan_data(), follow=True)
         self.assertEqual(MealPlan.objects.count(), 1)
-        self.assertContains(response, "Your 7-day plan")
+        self.assertContains(response, "Your week of meals")
         self.assertContains(response, "Day 7")
 
     def test_too_low_budget_shows_an_error(self):
@@ -152,4 +152,4 @@ class PlannerViewTests(TestCase):
     def test_estimator_page(self):
         response = self.client.get(reverse("planner:estimate"), {"name": "boiled egg, 1 large"})
         self.assertContains(response, "Calories")
-        self.assertContains(response, "How good is the model?")
+        self.assertContains(response, "How close does it get?")

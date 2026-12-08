@@ -48,9 +48,16 @@ def plan_detail(request, public_id):
             }
         )
 
+    # The same plan turned sideways for the menu chart: one row per meal, one cell per day
+    chart = [
+        {"label": slot.label, "cells": [day["meals"][n]["items"] for day in days]}
+        for n, slot in enumerate(SLOT_ORDER)
+    ]
+
     context = {
         "plan": plan,
         "days": days,
+        "chart": chart,
         "is_owner": request.user.is_authenticated and plan.user_id == request.user.id,
         "calorie_pct": round(plan.avg_calories / plan.calorie_goal * 100),
         "protein_pct": round(plan.avg_protein / plan.protein_goal * 100),

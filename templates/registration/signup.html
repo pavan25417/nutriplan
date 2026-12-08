@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<form method="post" class="card" style="max-width:420px; margin:0 auto">
+<form method="post" class="narrow">
   {% csrf_token %}
   <h1>Create an account</h1>
   <p class="muted">Save your plans and use the API with your own token.</p>
@@ -9,7 +9,7 @@
   {% for field in form %}
     <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
   {% endfor %}
-  <button class="btn" type="submit" style="width:100%">Sign up</button>
-  <p class="muted small">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+  <button class="btn" type="submit">Sign up</button>
+  <p class="muted small" style="margin-top:18px">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
 </form>
 {% endblock %}
